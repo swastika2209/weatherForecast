@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>SkyFlow</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght=300;400;500;600;700&display=swap" 
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="dashboard-body min-h-screen 
+    flex flex-col justify-between p-4 md:p-8">
+
+    <header class="search-header 
+        w-full max-w-6xl mx-auto flex flex-col md:flex-row 
+        items-center justify-between gap-4 mb-8">
+            <div class="brand-logo flex items-center gap-3">
+                    <i class="fa-solid fa-compass-calibrated text-3xl 
+                        animate-pulse text-[#84BABF]">
+                    </i>
+                    <h1 class="brand-name text-2xl font-bold 
+                        tracking-wide uppercase text-[#E0EDE9]">Sky
+                        <span>
+                            Flow
+                        </span>
+                    </h1>
+            </div>
+        
+        <form id="searchForm" class="search-form w-full 
+            md:w-96 relative flex items-center">
+            <input 
+                type="text" 
+                id="searchInput"
+                placeholder="Search location (e.g., Raipur, Jamshedpur)..." 
+                class="search-input w-full px-5 py-3 pr-12 rounded-full text-[#E0EDE9] 
+                placeholder-[#84BABF]/60 shadow-lg text-sm 
+                    transition-all focus:outline-none"
+                required
+            />
+            <button type="submit" class="search-submit-btn absolute right-2 p-2 text-[#84BABF] 
+                hover:text-[#E0EDE9] transition-colors">
+                <i class="fa-solid fa-magnifying-glass text-lg"></i>
+            </button>
+        </form>
+    </header>
+
+    <main class="weather-dashboard w-full max-w-6xl mx-auto 
+        flex-grow grid grid-cols-1 lg:grid-cols-3 gap-6 items-start relative">
+        
+        <div id="loadingOverlay" class="loading-overlay hidden absolute 
+            inset-0 z-50 rounded-3xl flex items-center justify-center">
+            <div class="spinner animate-spin rounded-full h-16 w-16 
+                border-t-4 border-b-4 border-[#84BABF]"></div>
+        </div>
+
+        <section class="current-weather-panel lg:col-span-1 rounded-3xl p-6 md:p-8 flex flex-col 
+            items-center text-center justify-between shadow-2xl h-full min-h-[420px]">
+            <div class="panel-top w-full">
+                <div class="meta-row flex items-center justify-between text-sm text-[#84BABF] mb-6">
+                    <span id="currentDate" class="date-label font-light"
+                    >--</span>
+                    <span class="location-badge px-3 py-1 rounded-full text-xs font-medium">
+                        <i class="fa-solid fa-location-dot mr-1 text-[#84BABF]"></i> 
+                            <span id="cityName">Loading...</span>
+                    </span>
+                </div>
+                <div class="icon-wrap my-6">
+                    <img id="weatherIcon" src="" alt="Weather" class="mx-auto w-28 h-28 hidden" />
+                </div>
+            </div>
+            
+            <div class="panel-bottom w-full mt-4">
+                <h2 id="currentTemp" class="temperature-display text-6xl md:text-7xl 
+                    font-bold tracking-tighter mb-2 text-[#E0EDE9]">--°C</h2>
+                <p id="weatherDesc" class="condition-description text-xl 
+                    font-medium tracking-wide capitalize text-[#84BABF]">--</p>
+                <div class="range-row mt-4 pt-4 border-t border-[#0D6F73]/30 
+                    flex justify-center gap-4 text-sm text-[#84BABF]/80">
+                    <span>Feels Like:
+                        <span id="feelsLikeTemp" class="font-semibold text-[#E0EDE9]">--°C</span>
+                    </span>
+                </div>
+            </div>
+        </section>
+
+        <section class="supplementary-data-panel lg:col-span-2 flex flex-col gap-6 w-full h-full justify-between">
+            
+            <div class="metrics-grid grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div class="metric-card rounded-2xl p-4 flex items-center gap-4 shadow-xl">
+                    <div class="icon-container p-3 rounded-xl"><i class="fa-solid fa-droplet text-2xl text-[#84BABF]"></i></div>
+                    <div class="metric-meta">
+                        <p class="metric-title text-xs text-[#84BABF] font-light">Humidity</p>
+                        <p id="humidityVal" class="metric-value text-lg font-semibold text-[#E0EDE9]">--</p>
+                    </div>
+                </div>
+                <div class="metric-card rounded-2xl p-4 flex items-center gap-4 shadow-xl">
+                    <div class="icon-container p-3 rounded-xl"><i class="fa-solid fa-wind text-2xl text-[#84BABF]"></i></div>
+                    <div class="metric-meta">
+                        <p class="metric-title text-xs text-[#84BABF] font-light">Wind Speed</p>
+                        <p id="windVal" class="metric-value text-lg font-semibold text-[#E0EDE9]">--</p>
+                    </div>
+                </div>
+                <div class="metric-card rounded-2xl p-4 flex items-center gap-4 shadow-xl">
+                    <div class="icon-container p-3 rounded-xl"><i class="fa-solid fa-sun text-2xl text-[#84BABF]"></i></div>
+                    <div class="metric-meta">
+                        <p class="metric-title text-xs text-[#84BABF] font-light">UV Index</p>
+                        <p id="uvVal" class="metric-value text-lg font-semibold text-[#E0EDE9]">--</p>
+                    </div>
+                </div>
+                <div class="metric-card rounded-2xl p-4 flex items-center gap-4 shadow-xl">
+                    <div class="icon-container p-3 rounded-xl"><i class="fa-solid fa-gauge text-2xl text-[#84BABF]"></i></div>
+                    <div class="metric-meta">
+                        <p class="metric-title text-xs text-[#84BABF] font-light">Pressure</p>
+                        <p id="pressureVal" class="metric-value text-lg font-semibold text-[#E0EDE9]">--</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="forecast-container rounded-3xl p-6 shadow-2xl flex-grow flex flex-col justify-between">
+                <h3 class="forecast-header text-lg font-semibold mb-4 tracking-wide text-[#E0EDE9]">
+                    <i class="fa-regular fa-calendar text-sm mr-2 text-[#84BABF]"
+                    ></i>5-Day Outlook
+                </h3>
+                <div id="forecastGrid" class="forecast-grid grid grid-cols-2 sm:grid-cols-5 gap-3"></div>
+            </div>
+
+            <div class="graph-container rounded-3xl p-6 shadow-2xl">
+    <div class="flex items-center justify-between mb-4 flex-wrap gap-2">
+        <h3 class="text-lg font-semibold tracking-wide text-[#E0EDE9]">
+            <i class="fa-solid fa-chart-line text-sm mr-2 text-[#84BABF]">
+            </i>Temperature Trend ( &#xb0 C)
+        </h3>
+        
+        <div class="flex items-center gap-4 text-xs font-medium tracking-wider uppercase">
+            <div class="flex items-center gap-2 text-[#84BABF]">
+                <span class="w-3 h-1 rounded-full bg-[#84BABF]"></span> Max Temp
+            </div>
+            <div class="flex items-center gap-2 text-[#84BABF]/60">
+                <span class="w-3 h-0.5 border-t-2 border-dashed border-[#84BABF]/60"></span> Min Temp
+            </div>
+        </div>
+    </div>
+    
+    <div class="relative h-48 w-full mt-2">
+        <canvas id="tempChart"></canvas>
+    </div>
+</div>
+
+        </section>
+    </main>
+
+    <footer class="app-footer w-full text-center text-xs text-[#84BABF]/50 mt-8">
+        <p>&copy; 2026 SkyFlow Atmosphere Dashboard. Made by Swastika.</p>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
